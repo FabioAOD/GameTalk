@@ -8,9 +8,13 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.compose.*
+import androidx.navigation.NavType
 import com.example.gametalk.ui.screen.LoginScreen
 import com.example.gametalk.ui.screen.RegisterScreen
 import com.example.gametalk.ui.screen.HomeScreen
+import com.example.gametalk.ui.screen.CategoryScreen
+import com.example.gametalk.ui.screen.CreateTopicScreen
+import com.example.gametalk.ui.screen.EditTopicScreen
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
@@ -18,6 +22,9 @@ object Routes {
     const val Login = "login"
     const val Register = "register"
     const val Home = "home"
+    const val Categories = "categories"
+    const val CreateTopic = "create_topic"
+    const val EditTopic = "edit_topic"
 }
 
 @Composable
@@ -66,9 +73,71 @@ fun AppNav() {
                     drawerState = drawerState,
                     scope = scope
                 ) {
-                    HomeScreen()
+                    HomeScreen(
+                        onNavigateToCategories = {
+                            nav.navigate(Routes.Categories)
+                        }
+                    )
                 }
             }
+            
+            composable(Routes.Categories) {
+                DrawerScaffold(
+                    currentRoute = Routes.Categories,
+                    onNavigate = { nav.navigate(it) },
+                    drawerState = drawerState,
+                    scope = scope
+                ) {
+                    CategoryScreen(
+                        onNavigateToCreateTopic = { categoryId ->
+                            nav.navigate("${Routes.CreateTopic}?categoryId=$categoryId")
+                        }
+                    )
+                }
+            }
+        }
+        
+        // CREAR TEMA
+        composable(
+            route = "${Routes.CreateTopic}?categoryId={categoryId}",
+            arguments = listOf(
+                navArgument("categoryId") {
+                    type = NavType.StringType
+                    nullable = true
+                    defaultValue = null
+                }
+            )
+        ) { backStackEntry ->
+            val categoryId = backStackEntry.arguments?.getString("categoryId")
+            CreateTopicScreen(
+                categoryId = categoryId,
+                onBack = { nav.popBackStack() },
+                onTopicCreated = {
+                    nav.popBackStack()
+                }
+            )
+        }
+        
+        // EDITAR TEMA
+        composable(
+            route = "${Routes.EditTopic}/{topicId}",
+            arguments = listOf(
+                navArgument("topicId") {
+                    type = NavType.StringType
+                }
+            )
+        ) { backStackEntry ->
+            val topicId = backStackEntry.arguments?.getString("topicId") ?: ""
+            EditTopicScreen(
+                topicId = topicId,
+                onBack = { nav.popBackStack() },
+                onTopicUpdated = {
+                    nav.popBackStack()
+                },
+                onDeleteTopic = {
+                    nav.popBackStack()
+                }
+            )
         }
     }
 }
@@ -84,6 +153,7 @@ private fun DrawerScaffold(
 ) {
     val destinations = listOf(
         DrawerItem("Home", Routes.Home),
+        DrawerItem("Categorías", Routes.Categories),
     )
 
     ModalNavigationDrawer(
@@ -136,5 +206,8 @@ private data class DrawerItem(val label: String, val route: String)
 @Composable
 private fun appBarTitle(route: String?): String = when (route) {
     Routes.Home -> "Home"
+    Routes.Categories -> "Categorías"
+    Routes.CreateTopic -> "Crear Tema"
+    Routes.EditTopic -> "Editar Tema"
     else -> ""
 }

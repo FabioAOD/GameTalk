@@ -8,7 +8,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun HomeScreen() {
+fun HomeScreen(
+    onNavigateToCategories: () -> Unit = {}
+) {
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -37,12 +39,19 @@ fun HomeScreen() {
                     style = MaterialTheme.typography.bodyLarge
                 )
 
-                Divider(modifier = Modifier.padding(vertical = 8.dp))
+                HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
 
                 Text(
-                    text = "Aquí puedes comenzar a explorar la aplicación",
+                    text = "Explora los foros de gaming y únete a las conversaciones",
                     style = MaterialTheme.typography.bodyMedium
                 )
+
+                Button(
+                    onClick = onNavigateToCategories,
+                    modifier = Modifier.padding(top = 8.dp)
+                ) {
+                    Text("Ver Categorías")
+                }
             }
         }
     }
